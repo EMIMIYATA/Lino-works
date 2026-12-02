@@ -10,7 +10,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "lino-work-db"
-database_id = "ここにD1のデータベースID"
+database_id = "818648f5-6070-4227-aa3f-ceb6db03bccf"
 
 [[r2_buckets]]
 binding = "PHOTOS"
