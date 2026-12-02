@@ -39,7 +39,7 @@ async function passwordHash(password, salt) {
   return hex(await crypto.subtle.deriveBits({
     name: "PBKDF2",
     salt: encoder.encode(salt),
-    iterations: 600000,
+    iterations: 100000,
     hash: "SHA-256"
   }, key, 256));
 }
