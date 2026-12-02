@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lino Work | 管理者</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f7f5f0;
+  color:#51483e;
+  font:15px/1.7 sans-serif;
+}
+header{
+  text-align:center;
+  background:white;
+  padding:28px;
+}
+h1{
+  font:italic 38px Georgia;
+  margin:0;
+  color:#978064;
+}
+main{
+  max-width:850px;
+  margin:auto;
+  padding:20px;
+}
+section,article{
+  background:white;
+  border:1px solid #ded5c8;
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:16px;
+}
+input,button{
+  font:inherit;
+  border-radius:9px;
+  padding:12px;
+  border:1px solid #ded5c8;
+}
+input{
+  width:100%;
+  margin:8px 0;
+}
+button{
+  background:#806c51;
+  color:white;
+  cursor:pointer;
+  margin:4px 4px 4px 0;
+}
+button:disabled{opacity:.45}
+button.secondary{
+  background:#eee9df;
+  color:#51483e;
+}
+h2,h3{font-family:serif}
+#message{
+  white-space:pre-wrap;
+  color:#78432e;
+}
+p{
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+small{color:#74695d}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Lino Work.</h1>
+  <small>ADMINISTRATION</small>
+</header>
+
+<main>
+
+<section id="login">
+  <h2>管理者ログイン</h2>
+
+  <form id="form">
+    <label>
+      管理者トークン
+      <input id="token"
+        type="password"
+        required
+        autocomplete="off">
+    </label>
+
+    <button>ログイン</button>
+  </form>
+</section>
+
+<p id="message" role="status"></p>
+
+<div id="panel" hidden>
+
+  <section>
+    <h2>求人掲載管理</h2>
+
+    <button id="refresh">更新</button>
+
+    <button id="logout" class="secondary">
+      ログアウト
+    </button>
+
+    <p id="count"></p>
+  </section>
+
+  <div id="jobs"></div>
+
+</div>
+
+</main>
+
+<script>
+
+let token = "";
+let busy = false;
+
+const $ = id => document.getElementById(id);
+
+async function api(path, body) {
+
+  const r = await fetch("/api/admin/" + path, {
+    method: body ? "POST" : "GET",
+
+    headers: {
+      Authorization: "Bearer " + token,
+      ...(body ? {
+        "Content-Type": "application/json"
+      } : {})
+    },
+
+    ...(body ? {
+      body: JSON.stringify(body)
+    } : {})
+  });
+
+  const d = await r.json();
+
+  if (!r.ok) {
+    throw Error(d.error || "通信エラー");
+  }
+
+  return d;
+}
+
+function node(tag, text, parent) {
+
+  const e = document.createElement(tag);
+
+  e.textContent = text;
+
+  parent.append(e);
+
+  return e;
+}
+
+const statuses = {
+  pending: "審査中",
+  published: "掲載中",
+  rejected: "却下",
+  closed: "終了"
+};
+
+async function load() {
+
+  const jobs = await api("jobs");
+
+  if (!Array.isArray(jobs)) {
+    throw Error("求人一覧の形式が不正です");
+  }
+
+  $("jobs").replaceChildren();
+
+  $("count").textContent =
+    "全 " + jobs.length + " 件";
+
+  for (const j of jobs) {
+
+    const a = node("article", "", $("jobs"));
+
+    node(
+      "small",
+      statuses[j.status] || j.status,
+      a
+    );
+
+    node("h3", j.title || "", a);
+
+    node(
+      "p",
+      "企業：" + (j.company || "") +
+      "\nメール：" + (j.email || "") +
+      "\n料金：" + (j.amount ?? 16500) + "円" +
+      "\n入金：" +
+      (j.payment_status === "paid"
+        ? "確認済み" : "未確認") +
+      "\n掲載期限：" +
+      (j.ends_at || "未定"),
+      a
+    );
+
+    node("p", j.description || "", a);
+
+    const actions = [
+
+      [
+        "payment",
+        "入金確認",
+        j.status === "pending" &&
+        j.payment_status === "unpaid"
+      ],
+
+      [
+        "approve",
+        "掲載承認",
+        j.status === "pending" &&
+        j.payment_status === "paid"
+      ],
+
+      [
+        "reject",
+        "掲載却下",
+        j.status === "pending"
+      ]
+
+    ];
+
+    for (const [path, label, enabled] of actions) {
+
+      const b = node("button", label, a);
+
+      b.disabled = !enabled;
+
+      b.onclick = async () => {
+
+        if (
+          busy ||
+          !confirm(label + "を実行しますか？")
+        ) return;
+
+        busy = true;
+        b.disabled = true;
+
+        try {
+
+          await api(path, { id: j.id });
+
+          await load();
+
+          $("message").textContent =
+            label + "を実行しました。最新状態をご確認ください。";
+
+        } catch (e) {
+
+          $("message").textContent = e.message;
+
+          b.disabled = false;
+
+        } finally {
+
+          busy = false;
+
+        }
+      };
+    }
+  }
+
+  if (!jobs.length) {
+
+    node(
+      "p",
+      "求人はまだありません。",
+      $("jobs")
+    );
+
+  }
+}
+
+$("form").onsubmit = async e => {
+
+  e.preventDefault();
+
+  token = $("token").value.trim();
+
+  try {
+
+    await load();
+
+    $("login").hidden = true;
+
+    $("panel").hidden = false;
+
+    $("token").value = "";
+
+    $("message").textContent = "";
+
+  } catch (e) {
+
+    token = "";
+
+    $("message").textContent = e.message;
+
+  }
+};
+
+$("refresh").onclick = async () => {
+
+  try {
+
+    await load();
+
+    $("message").textContent = "更新しました";
+
+  } catch (e) {
+
+    $("message").textContent = e.message;
+
+  }
+};
+
+$("logout").onclick = () => {
+
+  token = "";
+
+  $("jobs").replaceChildren();
+
+  $("panel").hidden = true;
+
+  $("login").hidden = false;
+
+  $("message").textContent =
+    "ログアウトしました";
+
+};
+
+</script>
+
+</body>
+</html>
