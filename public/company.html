@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lino Work | 企業専用ページ</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --ink: #51483e;
+  --gold: #978064;
+  --line: #ded5c8;
+  --blue: #65858d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.8 sans-serif;
+}
+header {
+  padding: 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font: italic 36px Georgia, serif;
+  color: var(--gold);
+}
+small { color: #776b5d; }
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 20px;
+}
+.hero {
+  padding: 45px 24px;
+  border-radius: 22px;
+  background: linear-gradient(
+    180deg,#e1edf0,#d5e5e6,#f4eee3
+  );
+  text-align: center;
+  margin-bottom: 20px;
+}
+h1,h2,h3 {
+  font-family: Georgia, "Yu Mincho", serif;
+  font-weight: 500;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+label {
+  display: block;
+  margin: 14px 0 5px;
+}
+input,textarea,select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+textarea { min-height: 130px; }
+input[type=checkbox] {
+  width: auto;
+  accent-color: var(--gold);
+}
+button {
+  background: var(--gold);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:disabled { opacity: .5; }
+.primary {
+  width: 100%;
+  margin-top: 20px;
+}
+.secondary {
+  background: #ede7dc;
+  color: var(--ink);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.price {
+  text-align: center;
+  background: #f2ece1;
+  border-radius: 14px;
+  padding: 24px;
+}
+.amount {
+  font: 38px Georgia, serif;
+  color: #8a704e;
+}
+.months,.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.stats {
+  grid-template-columns: repeat(3,1fr);
+}
+.tile {
+  padding: 16px 8px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.tile strong {
+  display: block;
+  font-size: 24px;
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.photos img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.photos button {
+  width: 100%;
+  padding: 5px;
+}
+.notice {
+  white-space: pre-wrap;
+  padding: 12px;
+  background: #eee9df;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+a { color: var(--blue); }
+[hidden] { display: none !important; }
+footer {
+  padding: 30px;
+  text-align: center;
+  color: #827666;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Lino Work.</div>
+  <small>BUSINESS PARTNER</small>
+</header>
+
+<main>
+<section class="hero">
+  <small>FIND YOUR TEAM</small>
+  <h1>素敵な仕事に、<br>素敵な出会いを。</h1>
+  <p>企業様専用 求人掲載サービス</p>
+</section>
+
+<div id="notice" class="notice"
+role="status" hidden></div>
+
+<nav id="guestNav">
+  <button data-page="login">ログイン</button>
+  <button class="secondary"
+    data-page="register">企業会員登録</button>
+  <a href="/">求人検索へ戻る</a>
+</nav>
+
+<nav id="memberNav" hidden>
+  <button data-page="dashboard">マイページ</button>
+  <button data-page="recruit">求人掲載</button>
+  <button data-page="jobs">掲載管理</button>
+  <button data-page="applicants">応募者管理</button>
+  <button class="secondary" id="logout">
+    ログアウト
+  </button>
+</nav>
+
+<section id="login" class="card page">
+<h2>企業ログイン</h2>
+<form id="loginForm">
+<label>メールアドレス</label>
+<input type="email" name="email"
+autocomplete="email" required>
+<label>パスワード</label>
+<input type="password" name="password"
+autocomplete="current-password" required>
+<button class="primary">ログイン</button>
+</form>
+</section>
+
+<section id="register" class="card page" hidden>
+<h2>企業会員登録</h2>
+<form id="registerForm">
+<label>会社名・屋号</label>
+<input name="name" required>
+<label>担当者名</label>
+<input name="representative" required>
+<label>メールアドレス</label>
+<input type="email" name="email" required>
+<label>電話番号</label>
+<input type="tel" name="phone" required>
+<label>会社所在地</label>
+<input name="address" required>
+<label>パスワード（12文字以上）</label>
+<input type="password" name="password"
+minlength="12"
+autocomplete="new-password" required>
+<button class="primary">会員登録する</button>
+</form>
+</section>
+
+<section id="dashboard" class="page" hidden>
+<div class="card">
+<small>WELCOME TO LINO WORK</small>
+<h2 id="companyName"></h2>
+<div class="stats">
+  <div class="tile">
+    掲載中<strong id="liveCount">0</strong>
+  </div>
+  <div class="tile">
+    審査中<strong id="pendingCount">0</strong>
+  </div>
+  <div class="tile">
+    応募者<strong id="applyCount">0</strong>
+  </div>
+</div>
+<button class="primary" data-page="recruit">
+＋ 新しい求人を掲載する
+</button>
+</div>
+</section>
+
+<section id="recruit" class="page" hidden>
+<div class="card">
+<div class="price">
+<small>NEW OPEN CAMPAIGN</small>
+<h2>初月無料掲載キャンペーン</h2>
+<div class="amount">¥16,500</div>
+<p>税込・2ヶ月間・一括前払い</p>
+<div class="months">
+  <div class="tile">
+    1ヶ月目<strong>無料</strong>
+  </div>
+  <div class="tile">
+    2ヶ月目<strong>¥16,500</strong>
+  </div>
+</div>
+<p>入金確認・審査承認後に掲載開始<br>
+掲載終了後の自動更新はありません。</p>
+</div>
+
+<h2>求人掲載のお申し込み</h2>
+
+<form id="jobForm">
+<label>求人タイトル</label>
+<input name="title" required maxlength="200"
+placeholder="オンライン事務スタッフ">
+
+<label>求人写真（最大5枚）</label>
+<input id="photoInput" type="file"
+accept="image/jpeg,image/png,image/webp"
+multiple>
+<small>JPEG・PNG・WebP / 1枚5MBまで</small>
+<div id="photoPreview" class="photos"></div>
+
+<label>給与・報酬</label>
+<input name="salary" required
+placeholder="時給1,500円">
+
+<label>勤務時間・曜日</label>
+<input name="hours" required
+placeholder="週3日・1日4時間">
+
+<label>雇用形態</label>
+<select name="employment_type" required>
+<option value="パート・アルバイト">
+パート・アルバイト
+</option>
+<option value="業務委託">業務委託</option>
+<option value="正社員">正社員</option>
+<option value="契約社員">契約社員</option>
+</select>
+
+<label>こだわり条件</label>
+<div id="tags"></div>
+
+<label>仕事内容・応募条件</label>
+<textarea name="description"
+maxlength="10000" required></textarea>
+
+<label>
+<input type="checkbox" name="consent" required>
+掲載期間2ヶ月・税込16,500円の
+一括前払い条件に同意します。
+</label>
+
+<button class="primary">
+求人掲載を申し込む
+</button>
+</form>
+</div>
+</section>
+
+<section id="jobs" class="page" hidden>
+<div class="card">
+<h2>掲載求人の管理</h2>
+<div id="jobList"></div>
+</div>
+</section>
+
+<section id="applicants" class="page" hidden>
+<div class="card">
+<h2>応募者管理</h2>
+<div id="applicantList"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+Lino Work. — Business Partner
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentCompany = null;
+let selectedPhotos = [];
+let previewUrls = [];
+let pendingJobId = null;
+
+function notice(message) {
+  $("notice").textContent = message;
+  $("notice").hidden = false;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function api(path, method="GET", body) {
+  const options = {
+    method,
+    credentials:"same-origin",
+    headers:{}
+  };
+
+  if(body instanceof FormData) {
+    options.body = body;
+  } else if(body !== undefined) {
+    options.headers["Content-Type"] =
+      "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(
+    "/api/" + path, options
+  );
+
+  const data = await response.json();
+
+  if(!response.ok) {
+    throw new Error(data.error || "通信エラー");
+  }
+
+  return data;
+}
+
+function show(page) {
+  const privatePages = [
+    "dashboard","recruit","jobs","applicants"
+  ];
+
+  if(privatePages.includes(page) &&
+     !currentCompany) {
+    page = "login";
+  }
+
+  document.querySelectorAll(".page")
+    .forEach(el => el.hidden = el.id !== page);
+
+  $("notice").hidden = true;
+  window.scrollTo(0,0);
+}
+
+async function navigate(page) {
+  show(page);
+  try {
+    if(page === "dashboard") await dashboard();
+    if(page === "jobs") await loadJobs();
+    if(page === "applicants") await loadApplicants();
+  } catch(e) {
+    notice(e.message);
+  }
+}
+
+document.querySelectorAll("[data-page]")
+.forEach(button => {
+  button.addEventListener("click", () =>
+    navigate(button.dataset.page)
+  );
+});
+
+function formData(form) {
+  return Object.fromEntries(new FormData(form));
+}
+
+function bindForm(id, handler) {
+  $(id).addEventListener("submit", async e => {
+    e.preventDefault();
+    const button = e.target.querySelector(
+      'button[type="submit"],button:not([type])'
+    );
+    if(button) button.disabled = true;
+
+    try {
+      await handler(e.target);
+    } catch(error) {
+      notice(error.message);
+    } finally {
+      if(button) button.disabled = false;
+    }
+  });
+}
+
+bindForm("registerForm", async form => {
+  const result = await api(
+    "register","POST",formData(form)
+  );
+
+  form.reset();
+
+  if(result.mailSent) {
+    show("login");
+    notice("登録しました。認証メールをご確認ください。");
+  } else {
+    notice(
+      "登録情報は保存されましたが、" +
+      "認証メールを送信できませんでした。" +
+      "運営事務局へお問い合わせください。"
+    );
+  }
+});
+
+bindForm("loginForm", async form => {
+  await api("login","POST",formData(form));
+  form.reset();
+  await loadCompany();
+});
+
+async function loadCompany() {
+  currentCompany = await api("company");
+  $("companyName").textContent =
+    currentCompany.name + " 様";
+
+  $("guestNav").hidden = true;
+  $("memberNav").hidden = false;
+  await navigate("dashboard");
+}
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("logout","POST",{});
+    currentCompany = null;
+    pendingJobId = null;
+    selectedPhotos = [];
+    $("jobForm").reset();
+    $("jobList").replaceChildren();
+    $("applicantList").replaceChildren();
+    renderPhotos();
+    $("guestNav").hidden = false;
+    $("memberNav").hidden = true;
+    show("login");
+  } catch(e) {
+    notice(e.message);
+  }
+});
+
+async function dashboard() {
+  const [jobs, applicants] = await Promise.all([
+    api("my-jobs"),api("applicants")
+  ]);
+
+  $("liveCount").textContent =
+    jobs.filter(j => j.status === "published").length;
+
+  $("pendingCount").textContent =
+    jobs.filter(j => j.status === "pending").length;
+
+  $("applyCount").textContent = applicants.length;
+}
+
+const tagNames = [
+  "完全在宅","扶養内OK","未経験歓迎",
+  "週2〜3日","ブランク歓迎","子育て応援"
+];
+
+tagNames.forEach(name => {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.name = "tags";
+  input.value = name;
+  label.append(input, " " + name);
+  $("tags").append(label);
+});
+
+$("photoInput").addEventListener("change", e => {
+  const files = Array.from(e.target.files);
+
+  if(selectedPhotos.length + files.length > 5) {
+    notice("写真は最大5枚までです。");
+    e.target.value = "";
+    return;
+  }
+
+  for(const file of files) {
+    if(file.size > 5*1024*1024 ||
+      !["image/jpeg","image/png","image/webp"]
+      .includes(file.type)) {
+      notice("対応形式と写真サイズをご確認ください。");
+      e.target.value = "";
+      return;
+    }
+  }
+
+  selectedPhotos.push(...files);
+  renderPhotos();
+  e.target.value = "";
+});
+
+function renderPhotos() {
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  previewUrls = [];
+  $("photoPreview").replaceChildren();
+
+  selectedPhotos.forEach((file,index) => {
+    const box = document.createElement("div");
+    const img = document.createElement("img");
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+    img.src = url;
+    img.alt = "求人写真 " + (index+1);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "削除";
+    remove.onclick = () => {
+      selectedPhotos.splice(index,1);
+      renderPhotos();
+    };
+
+    box.append(img,remove);
+    $("photoPreview").append(box);
+  });
+}
+
+bindForm("jobForm", async form => {
+  const data = formData(form);
+  data.tags = new FormData(form).getAll("tags");
+  data.consent = form.elements.consent.checked;
+
+  if(!pendingJobId) {
+    const result = await api("jobs","POST",data);
+    pendingJobId = result.id;
+  }
+
+  if(selectedPhotos.length) {
+    const upload = new FormData();
+    upload.append("jobId",pendingJobId);
+
+    selectedPhotos.forEach(file =>
+      upload.append("photos",file)
+    );
+
+    try {
+      await api("photos","POST",upload);
+    } catch(e) {
+      throw new Error(
+        "求人は登録済みですが、写真の保存に失敗しました。" +
+        "重複登録を防ぐため運営事務局へご連絡ください。" +
+        " 求人ID: " + pendingJobId
+      );
+    }
+  }
+
+  pendingJobId = null;
+  selectedPhotos = [];
+  form.reset();
+  renderPhotos();
+
+  await navigate("jobs");
+
+  notice(
+    "求人掲載を受け付けました。\n" +
+    "掲載料金：16,500円（税込）\n" +
+    "入金確認・審査承認後に掲載開始となります。"
+  );
+});
+
+const jobStatus = {
+  pending:"審査待ち",
+  published:"掲載中",
+  rejected:"掲載不可",
+  closed:"掲載終了"
+};
+
+const paymentStatus = {
+  unpaid:"未入金",
+  paid:"入金済み",
+  refunded:"返金済み"
+};
+
+function addText(parent,tag,text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+async function loadJobs() {
+  const jobs = await api("my-jobs");
+  const list = $("jobList");
+  list.replaceChildren();
+
+  if(!jobs.length) {
+    addText(list,"p","まだ求人がありません。");
+  }
+
+  jobs.forEach(job => {
+    const box = document.createElement("div");
+    box.className = "card";
+
+    addText(box,"h3",job.title);
+    addText(box,"p",
+      jobStatus[job.status] || job.status
+    );
+    addText(box,"p",
+      paymentStatus[job.payment_status] || ""
+    );
+    addText(box,"p","掲載料金：16,500円（税込）");
+    addText(box,"p",
+      "掲載終了日：" + (job.ends_at || "未定")
+    );
+
+    list.append(box);
+  });
+}
+
+async function loadApplicants() {
+  const applicants = await api("applicants");
+  const list = $("applicantList");
+  list.replaceChildren();
+
+  if(!applicants.length) {
+    addText(list,"p","まだ応募者がいません。");
+  }
+
+  applicants.forEach(a => {
+    const box = document.createElement("div");
+    box.className = "card";
+
+    addText(box,"h3",a.name + " 様");
+    addText(box,"p","応募求人：" + a.title);
+    addText(box,"p","メール：" + a.email);
+    addText(box,"p",a.message || "");
+
+    const select = document.createElement("select");
+
+    Object.entries({
+      new:"新着応募",
+      interview:"面接調整中",
+      hired:"採用",
+      rejected:"不採用"
+    }).forEach(([value,label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    });
+
+    select.value = a.status;
+
+    select.onchange = async () => {
+      select.disabled = true;
+      try {
+        await api("applicants","POST",{
+          id:a.id,status:select.value
+        });
+        a.status = select.value;
+      } catch(e) {
+        select.value = a.status;
+        notice(e.message);
+      } finally {
+        select.disabled = false;
+      }
+    };
+
+    box.append(select);
+    list.append(box);
+  });
+}
+
+loadCompany().catch(() => show("login"));
+</script>
+</body>
+</html>
