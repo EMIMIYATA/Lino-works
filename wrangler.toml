@@ -1,0 +1,23 @@
+name = "lino-works"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lino-work-db"
+database_id = "ここにD1のデータベースID"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "lino-work-photos"
+
+[triggers]
+crons = ["0 0 * * *"]
+
+[vars]
+SITE_NAME = "Lino Work"
