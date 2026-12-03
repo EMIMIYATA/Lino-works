@@ -20,7 +20,5 @@ bucket_name = "lino-work-photos"
 crons = ["0 0 * * *"]
 
 [vars]
-[vars]
 SITE_NAME = "Lino Work"
 MAIL_FROM = "noreply@mamitte.com"
-
